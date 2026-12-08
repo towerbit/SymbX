@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FtpPlayer", "FtpPlayer\FtpP
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NotificationUI", "NotificationUI\NotificationUI.csproj", "{98CE839B-B674-4116-8626-6F7D3825F900}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SymbX.WPF", "SymbX.WPF\SymbX.WPF.csproj", "{A1B2C3D4-E5F6-4A5B-8C9D-0E1F2A3B4C5D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -35,6 +37,10 @@ Global
 		{98CE839B-B674-4116-8626-6F7D3825F900}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{98CE839B-B674-4116-8626-6F7D3825F900}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{98CE839B-B674-4116-8626-6F7D3825F900}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-E5F6-4A5B-8C9D-0E1F2A3B4C5D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-E5F6-4A5B-8C9D-0E1F2A3B4C5D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-E5F6-4A5B-8C9D-0E1F2A3B4C5D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-E5F6-4A5B-8C9D-0E1F2A3B4C5D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -46,5 +52,6 @@ Global
 		SymbX.Shared\SymbX.Shared.projitems*{1a882085-0890-4f97-bb7c-ac0bc14ebce1}*SharedItemsImports = 13
 		SymbX.Shared\SymbX.Shared.projitems*{3e818568-37dc-400a-8b99-b9d272f6684c}*SharedItemsImports = 4
 		SymbX.Shared\SymbX.Shared.projitems*{69cf894b-95fe-4aaa-9ae9-db9d69dbfb72}*SharedItemsImports = 4
+		SymbX.Shared\SymbX.Shared.projitems*{a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d}*SharedItemsImports = 4
 	EndGlobalSection
 EndGlobal

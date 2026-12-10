@@ -1,0 +1,43 @@
+// Mufiy 与 System.Drawing / WinForms 存在大量同名类型，
+// 这里统一将裸类型名绑定到 Mufiy 实现，避免歧义。
+
+global using AnchorStyles = Mufiy.AnchorStyles;
+global using Button = Mufiy.Controls.Button;
+global using ColumnSizeMode = Mufiy.ColumnSizeMode;
+global using Clipboard = Mufiy.Clipboard;
+global using ContextMenuStrip = Mufiy.Controls.ContextMenuStrip;
+global using Control = Mufiy.Control;
+global using DataGridView = Mufiy.Controls.DataGridView;
+global using DataGridViewColumn = Mufiy.DataGridViewColumn;
+global using DataGridViewCellMouseEventArgs = Mufiy.Events.DataGridViewCellMouseEventArgs;
+global using DataGridViewCellStyle = Mufiy.DataGridViewCellStyle;
+global using DataGridViewRow = Mufiy.DataGridViewRow;
+global using DataGridViewSelectionMode = Mufiy.DataGridViewSelectionMode;
+global using DataGridViewTextBoxColumn = Mufiy.DataGridViewTextBoxColumn;
+global using DialogResult = Mufiy.DialogResult;
+global using DockStyle = Mufiy.DockStyle;
+global using DragDropDataFormat = Mufiy.DragDropDataFormat;
+global using DragDropEventArgs = Mufiy.Events.DragDropEventArgs;
+global using DragEffect = Mufiy.DragEffect;
+global using KeyboardEventArgs = Mufiy.Events.KeyboardEventArgs;
+global using KeyboardKey = Mufiy.KeyboardKey;
+global using KeyMod = Mufiy.KeyMod;
+global using Label = Mufiy.Controls.Label;
+global using MenuItemCore = Mufiy.Controls.MenuItemCore;
+global using MenuStrip = Mufiy.Controls.MenuStrip;
+global using MenuStripItem = Mufiy.MenuStripItem;
+global using MessageBox = Mufiy.Dialogs.MessageBox;
+global using MessageBoxButtons = Mufiy.MessageBoxButtons;
+global using MessageBoxIcon = Mufiy.MessageBoxIcon;
+global using MouseButton = Mufiy.MouseButton;
+global using MouseEventArgs = Mufiy.Events.MouseEventArgs;
+global using Panel = Mufiy.Controls.Panel;
+global using PointerEventArgs = Mufiy.Events.PointerEventArgs;
+global using ScrollBars = Mufiy.ScrollBars;
+global using SplitContainer = Mufiy.Controls.SplitContainer;
+global using SplitterOrientation = Mufiy.SplitterOrientation;
+global using TextBox = Mufiy.Controls.TextBox;
+global using TreeNode = Mufiy.TreeNode;
+global using TreeNodeEventArgs = Mufiy.TreeNodeEventArgs;
+global using TreeView = Mufiy.Controls.TreeView;
+global using Window = Mufiy.Window;

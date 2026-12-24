@@ -17,34 +17,57 @@ namespace SymbX
 {
     internal static class ExplorerHelper
     {
-        private static Dictionary<string, int> _dicIcons = new Dictionary<string, int>();
-
         private const int IDX_DRIVE = 0;
         private const int IDX_FOLDER = 1;
         private const int IDX_COMPUTER = 2;
 
         private static string _cumputerName = "This PC"; // "此电脑";
 
-        private static ImageList _imageList;
         private const int LVW_ICON_BORDER = 4;
+        private const int TREE_ITEM_HEIGHT = 24;
+        private const int TREE_INDENT = 20;
+        private static readonly HashSet<TreeView> _styledTreeViews = new HashSet<TreeView>();
 
-        static ExplorerHelper()
+        #region 高 DPI 辅助
+        [DllImport("user32.dll")]
+        private static extern uint GetDpiForSystem();
+
+        /// <summary>
+        /// 获取控件所在显示器的 DPI；控件句柄尚未创建时回退到系统 DPI
+        /// </summary>
+        public static int GetDpi(Control control)
         {
-            _imageList = new ImageList();
-            _imageList.ImageSize = new Size(16 + LVW_ICON_BORDER * 2,
-                                            16 + LVW_ICON_BORDER * 2);
-            _imageList.ColorDepth = ColorDepth.Depth32Bit;
-
-            var driveIcon = GetSystemIcon("C:"); // 获取通用磁盘的图标
-            var borderedDriveIcon = AddTransparentBorder(driveIcon, LVW_ICON_BORDER); // 添加2像素边框
-            _imageList.Images.Add(borderedDriveIcon);
-            _dicIcons["Drive"] = IDX_DRIVE; // 磁盘图标的索引
-
-            var folderIcon = GetSystemIcon("."); // 获取通用的文件夹图标
-            var borderedFolderIcon = AddTransparentBorder(folderIcon, LVW_ICON_BORDER); // 添加2像素边框
-            _imageList.Images.Add(borderedFolderIcon);
-            _dicIcons["Folder"] = IDX_FOLDER; // 文件夹图标的索引
+            if (control != null && control.IsHandleCreated)
+                return control.DeviceDpi;
+            return GetSystemDpi();
         }
+
+        private static int GetSystemDpi()
+        {
+            try
+            {
+                var dpi = (int)GetDpiForSystem();
+                if (dpi > 0)
+                    return dpi;
+            }
+            catch (Exception)
+            {
+                // 低版本 Windows 没有 GetDpiForSystem
+            }
+            using (var g = Graphics.FromHwnd(IntPtr.Zero))
+                return (int)Math.Round(g.DpiX);
+        }
+
+        public static int ScaleForDpi(int value, int dpi)
+        {
+            return (int)Math.Round(value * dpi / 96.0);
+        }
+
+        public static int ScaleForDpi(int value, Control control)
+        {
+            return ScaleForDpi(value, GetDpi(control));
+        }
+        #endregion
 
         /// <summary>
         /// 为 Icon 添加透明边框，支持指定目标尺寸
@@ -208,6 +231,24 @@ namespace SymbX
                 File.Move(sourcePath, destPath);
         }
 
+        private static void EnsureListImageList(ListView lvw)
+        {
+            int dpi = GetDpi(lvw);
+            // 强迫症患者发现 ListView 的图标列表要比 TreeView 的图标列表矮一个像素才能对其
+            var imageSize = new Size(ScaleForDpi(16 + LVW_ICON_BORDER * 2, dpi),
+                                     ScaleForDpi(16 + LVW_ICON_BORDER * 2 - 1, dpi));
+            if (lvw.SmallImageList != null && lvw.SmallImageList.ImageSize == imageSize)
+                return;
+
+            var imageList = new ImageList();
+            imageList.ColorDepth = ColorDepth.Depth32Bit;
+            imageList.ImageSize = imageSize;
+            int border = ScaleForDpi(LVW_ICON_BORDER, dpi);
+            imageList.Images.Add("Drive", AddTransparentBorder(GetSystemIcon("C:"), border));
+            imageList.Images.Add("Folder", AddTransparentBorder(GetSystemIcon("."), border));
+            lvw.SmallImageList = imageList;
+        }
+
         /// <summary>
         /// 
         /// </summary>
@@ -216,17 +257,7 @@ namespace SymbX
         public static void ReloadFolderFiles(TreeNode node, ListView lvw)
         {
             
-            if (lvw.SmallImageList == null)
-            {
-                //lvw.SmallImageList = _imageList;
-                // 强迫症患者发现 ListView 的图标列表要比 TreeView 的图标列表矮一个像素才能对其
-                lvw.SmallImageList = new ImageList();
-                lvw.SmallImageList.ColorDepth = ColorDepth.Depth32Bit;
-                lvw.SmallImageList.ImageSize = new Size(16 + LVW_ICON_BORDER * 2,
-                                                        16 + LVW_ICON_BORDER * 2 - 1);
-                foreach(Image img in _imageList.Images)
-                    lvw.SmallImageList.Images.Add(img);
-            }
+            EnsureListImageList(lvw);
             lvw.Cursor = Cursors.WaitCursor;
             lvw.BeginUpdate();
             // 清除ListView中的现有项
@@ -271,15 +302,16 @@ namespace SymbX
 
                         bool bSoftlink = fileInfo.Attributes.HasFlag(FileAttributes.ReparsePoint);
 
-                        int iconIndex = -1;
-                        if (!_dicIcons.TryGetValue(fileInfo.Extension, out iconIndex))
+                        var iconKey = string.IsNullOrEmpty(fileInfo.Extension)
+                            ? "__noext__"
+                            : fileInfo.Extension.ToLowerInvariant();
+                        int iconIndex = lvw.SmallImageList.Images.IndexOfKey(iconKey);
+                        if (iconIndex < 0)
                         {
-                            var icon = Icon.ExtractAssociatedIcon(file);
-                            var borderedIcon = AddTransparentBorder(icon, LVW_ICON_BORDER);
-                            lvw.SmallImageList.Images.Add(borderedIcon);
+                            var icon = GetSystemIcon(file) ?? Icon.ExtractAssociatedIcon(file);
+                            var borderedIcon = AddTransparentBorder(icon, ScaleForDpi(LVW_ICON_BORDER, lvw));
+                            lvw.SmallImageList.Images.Add(iconKey, borderedIcon);
                             iconIndex = lvw.SmallImageList.Images.Count - 1;
-                            _dicIcons[fileInfo.Extension] = iconIndex; // 存储文件图标在ImageList中的索引
-                            //icon.Dispose(); // 释放图标资源
                         }
 
                         ListViewItem item = new ListViewItem(fileInfo.Name, iconIndex);
@@ -344,13 +376,13 @@ namespace SymbX
             // 设置ListView的列宽以适应内容
             lvw.AutoResizeColumns(ColumnHeaderAutoResizeStyle.ColumnContent);
 
-            int iWidth = 30; // 留出滚动条宽度
+            int iWidth = ScaleForDpi(30, lvw); // 留出滚动条宽度
             using (var g = lvw.CreateGraphics())
                 for (int i = 1; i < lvw.Columns.Count; i++)
                 {
                     var col = lvw.Columns[i];
                     // 设置宽度不小于标题宽度
-                    var width = (int)(g.MeasureString(col.Text, lvw.Font).Width + 10);
+                    var width = (int)(g.MeasureString(col.Text, lvw.Font).Width + ScaleForDpi(10, lvw));
                     if (col.Width < width) col.Width = width;
                     iWidth += lvw.Columns[i].Width;
                 }
@@ -383,25 +415,10 @@ namespace SymbX
         /// <param name="tvw"></param>
         public static void AddDrives(TreeView tvw)
         {
-            if (tvw.ImageList == null && tvw.StateImageList ==null)
+            EnsureTreeImageList(tvw);
+            if (_styledTreeViews.Add(tvw))
             {
-                //ModifyTreeViewStyle(tvw.Handle);
-                tvw.ImageList = new ImageList();
-                tvw.ImageList.ImageSize = new Size(16, 16);
-                tvw.ImageList.ColorDepth = ColorDepth.Depth32Bit;
-
-                var driveIcon = GetSystemIcon("C:"); // 获取通用磁盘的图标
-                var folderIcon = GetSystemIcon("."); // 获取通用的文件夹图标
-                //var computerIcon = SystemIcons.WinLogo;
-                Icon computerIcon = Properties.Resources.computer;
-                Icon openedFolderIcon = Properties.Resources.opend_folder;
-                tvw.ImageList.Images.Add(driveIcon);        // 0
-                tvw.ImageList.Images.Add(folderIcon);       // 1
-                tvw.ImageList.Images.Add(computerIcon);     // 2
-                tvw.ImageList.Images.Add(openedFolderIcon); // 3
-                tvw.StateImageList = tvw.ImageList;
-
-                tvw.AfterExpand += (s, e) => 
+                tvw.AfterExpand += (s, e) =>
                 {
                     if (e.Node.Name.StartsWith("Folder"))
                     {
@@ -704,6 +721,8 @@ namespace SymbX
             var shinfo = new SHFILEINFO();
             const uint flags = SHGFI_ICON | SHGFI_SMALLICON; // 可以根据需要更改为大图标 SHGFI_LARGEICON
             SHGetFileInfo(path, FILE_ATTRIBUTE_DIRECTORY, ref shinfo, (uint)Marshal.SizeOf(shinfo), flags);
+            if (shinfo.hIcon == IntPtr.Zero)
+                return null;
             var icon = Icon.FromHandle(shinfo.hIcon); // 转换图标句柄为Icon对象，注意这里不需要手动Dispose，因为Icon是从系统获取的句柄转换的。
             //DestroyIcon(shinfo.hIcon);
             return icon;
@@ -966,6 +985,48 @@ namespace SymbX
             SendMessage(handle, 0x0001, (IntPtr)(TVS_HASLINES | TVS_HASBUTTONS | TVS_LINESATROOT), IntPtr.Zero);
         }
         */
+        private static void EnsureTreeImageList(TreeView tvw)
+        {
+            int dpi = GetDpi(tvw);
+            var imageSize = new Size(ScaleForDpi(16, dpi), ScaleForDpi(16, dpi));
+            if (tvw.ImageList != null && tvw.StateImageList == tvw.ImageList &&
+                tvw.ImageList.ImageSize == imageSize)
+                return;
+
+            //ModifyTreeViewStyle(tvw.Handle);
+            var imageList = new ImageList();
+            imageList.ImageSize = imageSize;
+            imageList.ColorDepth = ColorDepth.Depth32Bit;
+
+            var driveIcon = GetSystemIcon("C:"); // 获取通用磁盘的图标
+            var folderIcon = GetSystemIcon("."); // 获取通用的文件夹图标
+            //var computerIcon = SystemIcons.WinLogo;
+            Icon computerIcon = Properties.Resources.computer;
+            Icon openedFolderIcon = Properties.Resources.opend_folder;
+            imageList.Images.Add(driveIcon);        // 0
+            imageList.Images.Add(folderIcon);       // 1
+            imageList.Images.Add(computerIcon);     // 2
+            imageList.Images.Add(openedFolderIcon); // 3
+            tvw.ImageList = imageList;
+            tvw.StateImageList = imageList;
+        }
+
+        /// <summary>
+        /// 按当前显示器 DPI 更新 TreeView 的图标尺寸、行高和缩进
+        /// </summary>
+        public static void UpdateTreeViewDpi(TreeView tvw)
+        {
+            EnsureTreeImageList(tvw);
+            ApplyTreeViewMetrics(tvw);
+        }
+
+        private static void ApplyTreeViewMetrics(TreeView tvw)
+        {
+            int dpi = GetDpi(tvw);
+            tvw.ItemHeight = ScaleForDpi(TREE_ITEM_HEIGHT, dpi);
+            tvw.Indent = ScaleForDpi(TREE_INDENT, dpi);
+        }
+
         internal static void SetupAeroStyle(TreeView tvw)
         {
             // 设置 TreeView 样式以支持 Aero 效果
@@ -976,8 +1037,7 @@ namespace SymbX
             //tvw.BorderStyle = BorderStyle.None; // 无边框样式
             tvw.FullRowSelect = true;
             tvw.HideSelection = false;
-            tvw.ItemHeight = 24;
-            tvw.Indent = 20;
+            ApplyTreeViewMetrics(tvw);
             SetWindowTheme(tvw.Handle, "explorer", null);
         }
 

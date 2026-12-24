@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Diagnostics;
 using System.Reflection;
-using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -37,8 +36,7 @@ namespace SymbX
             {
                 Debug.Print($"当前目录下的 SlgCore.exe 未删除, {ex.Message}");
             }
-            //SetProcessDPIAware();
-
+            // 高 DPI 感知由 App.config 中的 PerMonitorV2 配置启用
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new frmMain());
@@ -46,8 +44,5 @@ namespace SymbX
             // 释放互斥体
             mutex.ReleaseMutex();
         }
-
-        [DllImport("user32.dll")]
-        private static extern bool SetProcessDPIAware();
     }
 }

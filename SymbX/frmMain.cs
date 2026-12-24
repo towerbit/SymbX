@@ -15,6 +15,7 @@ namespace SymbX
     public partial class frmMain : Form
     {
         private const int SPRING_BORDER = 48;
+        private int SpringBorder => ExplorerHelper.ScaleForDpi(SPRING_BORDER, this);
         private ListView _activeListView;
         private Notifier _notifier;
         private ContextMenuStrip _cmsLeft;
@@ -41,9 +42,9 @@ namespace SymbX
             {
                 //Debug.Print("【spcMain.SplitterMoved】");
                 spcMain.SuspendLayout();
-                txtSrcPath.Width = spcMain.Panel1.Width - btnSrc.Width - lblSrcPath.Width - SPRING_BORDER;
+                txtSrcPath.Width = spcMain.Panel1.Width - btnSrc.Width - lblSrcPath.Width - SpringBorder;
                 ExplorerHelper.ResizeListViewColumns(lvwSrc);
-                txtDstPath.Width = spcMain.Panel2.Width - btnDst.Width - lblDstPath.Width - SPRING_BORDER;
+                txtDstPath.Width = spcMain.Panel2.Width - btnDst.Width - lblDstPath.Width - SpringBorder;
                 ExplorerHelper.ResizeListViewColumns(lvwDst);
                 spcMain.ResumeLayout();
             };
@@ -161,7 +162,7 @@ namespace SymbX
             {
                 mnuShowTarget.Checked = !mnuShowTarget.Checked;
                 spcMain.Panel1Collapsed = !mnuShowTarget.Checked;
-                txtDstPath.Width = spcMain.Panel2.Width - btnDst.Width - lblDstPath.Width - SPRING_BORDER;
+                txtDstPath.Width = spcMain.Panel2.Width - btnDst.Width - lblDstPath.Width - SpringBorder;
                 tsDst.Update();
             };
             mnuFileExit.Click += (s, e) => this.Close();
@@ -579,7 +580,9 @@ namespace SymbX
         private void lvwItemCountUpdate(ListView lvw)
         {
             var lbl = lvw.Name.Contains("Src") ? lblSrcCount : lblDstCount;
-            if (lvw.Items[0].Text == "..")
+            if (lvw.Items.Count == 0)
+                lbl.Text = "Total 0 items";
+            else if (lvw.Items[0].Text == "..")
                 lbl.Text = $"Total {lvw.Items.Count - 1} items";
             else
                 lbl.Text = $"Total {lvw.Items.Count} items";
@@ -876,15 +879,36 @@ Ctrl+R to select inverse.
 
             ExplorerHelper.AddDrives(tvwSrc);
             ExplorerHelper.ReloadFolderFiles(tvwSrc.Nodes[0], lvwSrc);
-            txtSrcPath.Width = spcSrc.Width - btnSrc.Width - lblSrcPath.Width - SPRING_BORDER;
+            txtSrcPath.Width = spcSrc.Width - btnSrc.Width - lblSrcPath.Width - SpringBorder;
             lblSrcCount.Text = $"Total {lvwSrc.Items.Count} items";
             lblSrcSelCount.Text = "";
 
             ExplorerHelper.AddDrives(tvwDst);
             ExplorerHelper.ReloadFolderFiles(tvwDst.Nodes[0], lvwDst);
-            txtDstPath.Width = spcDst.Width - btnDst.Width - lblDstPath.Width - SPRING_BORDER;
+            txtDstPath.Width = spcDst.Width - btnDst.Width - lblDstPath.Width - SpringBorder;
             lblDstCount.Text = $"Total {lvwDst.Items.Count} items";
             lblDstSelCount.Text = "";
+        }
+
+        protected override void OnDpiChanged(DpiChangedEventArgs e)
+        {
+            base.OnDpiChanged(e);
+
+            ExplorerHelper.UpdateTreeViewDpi(tvwSrc);
+            ExplorerHelper.UpdateTreeViewDpi(tvwDst);
+
+            if (tvwSrc.SelectedNode != null)
+            {
+                ExplorerHelper.ReloadFolderFiles(tvwSrc.SelectedNode, lvwSrc);
+                lvwItemCountUpdate(lvwSrc);
+            }
+            if (tvwDst.SelectedNode != null)
+            {
+                ExplorerHelper.ReloadFolderFiles(tvwDst.SelectedNode, lvwDst);
+                lvwItemCountUpdate(lvwDst);
+            }
+            txtSrcPath.Width = spcSrc.Width - btnSrc.Width - lblSrcPath.Width - SpringBorder;
+            txtDstPath.Width = spcDst.Width - btnDst.Width - lblDstPath.Width - SpringBorder;
         }
 
 
@@ -948,8 +972,8 @@ Ctrl+R to select inverse.
         {
             base.OnResize(e);
             spcMain.Dock = DockStyle.Fill;
-            txtSrcPath.Width = spcSrc.Width - btnSrc.Width - lblSrcPath.Width - SPRING_BORDER;
-            txtDstPath.Width = spcDst.Width - btnDst.Width - lblDstPath.Width - SPRING_BORDER;
+            txtSrcPath.Width = spcSrc.Width - btnSrc.Width - lblSrcPath.Width - SpringBorder;
+            txtDstPath.Width = spcDst.Width - btnDst.Width - lblDstPath.Width - SpringBorder;
             if (_notifier != null)
                 _notifier.WorkingArea = this.Bounds;
             if (_bShown)

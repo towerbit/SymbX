@@ -42,9 +42,8 @@ namespace SymbX
             {
                 //Debug.Print("【spcMain.SplitterMoved】");
                 spcMain.SuspendLayout();
-                txtSrcPath.Width = spcMain.Panel1.Width - btnSrc.Width - lblSrcPath.Width - SpringBorder;
+                updatePathTextWidths();
                 ExplorerHelper.ResizeListViewColumns(lvwSrc);
-                txtDstPath.Width = spcMain.Panel2.Width - btnDst.Width - lblDstPath.Width - SpringBorder;
                 ExplorerHelper.ResizeListViewColumns(lvwDst);
                 spcMain.ResumeLayout();
             };
@@ -81,6 +80,7 @@ namespace SymbX
 
             txtSrcPath.KeyPress += txtDirKeyPressEventHandler;
             txtSrcPath.GotFocus += txtDirGotFocusEventHandler;
+            tsSrc.Resize += (s, e) => updatePathTextWidths();
 
             //tvwSrc.HideSelection = false;
             tvwSrc.BackColor = SystemColors.ControlLight;
@@ -121,6 +121,7 @@ namespace SymbX
 
             txtDstPath.KeyPress += txtDirKeyPressEventHandler;
             txtDstPath.GotFocus += txtDirGotFocusEventHandler;
+            tsDst.Resize += (s, e) => updatePathTextWidths();
 
             //tvwDst.HideSelection = false;
             tvwDst.AfterSelect += tvwAfterSelectEventHandler;
@@ -162,7 +163,7 @@ namespace SymbX
             {
                 mnuShowTarget.Checked = !mnuShowTarget.Checked;
                 spcMain.Panel1Collapsed = !mnuShowTarget.Checked;
-                txtDstPath.Width = spcMain.Panel2.Width - btnDst.Width - lblDstPath.Width - SpringBorder;
+                updatePathTextWidths();
                 tsDst.Update();
             };
             mnuFileExit.Click += (s, e) => this.Close();
@@ -592,6 +593,23 @@ namespace SymbX
             //lblDstPath.Text = "";
         }
 
+        private void updatePathTextWidths()
+        {
+            updatePathTextWidth(txtSrcPath, tsSrc, btnSrc, lblSrcPath);
+            updatePathTextWidth(txtDstPath, tsDst, btnDst, lblDstPath);
+        }
+
+        private void updatePathTextWidth(ToolStripTextBox txt, ToolStrip ts, ToolStripItem btn, ToolStripItem lbl)
+        {
+            if (ts.Width <= 0)
+                return;
+            var width = ts.Width - btn.Width - lbl.Width - SpringBorder;
+            if (width < 0)
+                width = 0;
+            if (txt.Width != width)
+                txt.Width = width;
+        }
+
         private void loadTreeNodes(TreeNode currNode, bool clearall)
         {
             var tvw = currNode.TreeView;
@@ -879,13 +897,13 @@ Ctrl+R to select inverse.
 
             ExplorerHelper.AddDrives(tvwSrc);
             ExplorerHelper.ReloadFolderFiles(tvwSrc.Nodes[0], lvwSrc);
-            txtSrcPath.Width = spcSrc.Width - btnSrc.Width - lblSrcPath.Width - SpringBorder;
+            updatePathTextWidths();
             lblSrcCount.Text = $"Total {lvwSrc.Items.Count} items";
             lblSrcSelCount.Text = "";
 
             ExplorerHelper.AddDrives(tvwDst);
             ExplorerHelper.ReloadFolderFiles(tvwDst.Nodes[0], lvwDst);
-            txtDstPath.Width = spcDst.Width - btnDst.Width - lblDstPath.Width - SpringBorder;
+            updatePathTextWidths();
             lblDstCount.Text = $"Total {lvwDst.Items.Count} items";
             lblDstSelCount.Text = "";
         }
@@ -907,8 +925,7 @@ Ctrl+R to select inverse.
                 ExplorerHelper.ReloadFolderFiles(tvwDst.SelectedNode, lvwDst);
                 lvwItemCountUpdate(lvwDst);
             }
-            txtSrcPath.Width = spcSrc.Width - btnSrc.Width - lblSrcPath.Width - SpringBorder;
-            txtDstPath.Width = spcDst.Width - btnDst.Width - lblDstPath.Width - SpringBorder;
+            updatePathTextWidths();
         }
 
 
@@ -972,8 +989,8 @@ Ctrl+R to select inverse.
         {
             base.OnResize(e);
             spcMain.Dock = DockStyle.Fill;
-            txtSrcPath.Width = spcSrc.Width - btnSrc.Width - lblSrcPath.Width - SpringBorder;
-            txtDstPath.Width = spcDst.Width - btnDst.Width - lblDstPath.Width - SpringBorder;
+            // 地址栏宽度随 ToolStrip 自身尺寸调整，避免最大化/还原时读取到尚未更新的布局尺寸
+            updatePathTextWidths();
             if (_notifier != null)
                 _notifier.WorkingArea = this.Bounds;
             if (_bShown)

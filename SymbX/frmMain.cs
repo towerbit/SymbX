@@ -310,9 +310,19 @@ namespace SymbX
                 try
                 {
                     var newPath = Path.Combine(Path.GetDirectoryName(path), e.Label);
-                    File.Move(path, newPath);
+                    ExplorerHelper.MoveSymbolicLink(path, newPath);
                     Debug.Print($"Item {e.Item} text changed to: {e.Label}");
                     selectItem.Tag = newPath;
+                    if (selectItem.Name.StartsWith("Folder"))
+                    {
+                        // 同步更新目录树中对应的节点
+                        var node = tvwDst.Nodes.Find(selectItem.Name, true).FirstOrDefault();
+                        if (node != null)
+                        {
+                            node.Text = e.Label;
+                            node.Tag = newPath;
+                        }
+                    }
                     e.CancelEdit = false; // 确认修改
 
                     //new frmToast(this, "Rename symbolic link file success", 3000);

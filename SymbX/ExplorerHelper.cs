@@ -193,6 +193,22 @@ namespace SymbX
         }
 
         /// <summary>
+        /// 重命名符号链接本身（不跟随链接目标）
+        /// </summary>
+        /// <param name="sourcePath">原符号链接路径</param>
+        /// <param name="destPath">新符号链接路径</param>
+        public static void MoveSymbolicLink(string sourcePath, string destPath)
+        {
+            // 目录符号链接必须使用 Directory.Move，
+            // 否则 File.Move 会因 File.Exists 对目录返回 false 而抛出 FileNotFoundException
+            var attributes = File.GetAttributes(sourcePath);
+            if ((attributes & FileAttributes.Directory) != 0)
+                Directory.Move(sourcePath, destPath);
+            else
+                File.Move(sourcePath, destPath);
+        }
+
+        /// <summary>
         /// 
         /// </summary>
         /// <param name="node"></param>

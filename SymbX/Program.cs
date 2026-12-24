@@ -16,6 +16,8 @@ namespace SymbX
         [STAThread]
         static void Main()
         {
+            I18n.SetLanguage(Properties.Settings.Default.Language);
+
             // 创建一个互斥体，确保只有一个实例能够运行
             bool createdNew;
             mutex = new Mutex(true, Assembly.GetExecutingAssembly().FullName, out createdNew);
@@ -23,7 +25,7 @@ namespace SymbX
             if (!createdNew)
             {
                 // 如果互斥体已经存在，说明应用程序已经在运行
-                MessageBox.Show("应用程序已经在运行。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(I18n.Get("AlreadyRunning"), I18n.Get("PromptTitle"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return; // 退出程序
             }
 

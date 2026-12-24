@@ -21,6 +21,16 @@ namespace SymbX
         private ContextMenuStrip _cmsLeft;
         private ContextMenuStrip _cmsRightTree;
         private ContextMenuStrip _cmsRightList;
+        private ToolStripMenuItem _mnuLeftOpen;
+        private ToolStripMenuItem _mnuLeftCopy;
+        private ToolStripMenuItem _mnuRightTreeOpen;
+        private ToolStripMenuItem _mnuRightTreeCopy;
+        private ToolStripMenuItem _mnuRightTreePaste;
+        private ToolStripMenuItem _mnuRightListOpen;
+        private ToolStripMenuItem _mnuRightListCopy;
+        private ToolStripMenuItem _mnuRightListPaste;
+        private ToolStripMenuItem _mnuRightListDelete;
+        private ToolStripMenuItem _mnuRightListRename;
 
         public frmMain()
         {
@@ -168,75 +178,78 @@ namespace SymbX
             };
             mnuFileExit.Click += (s, e) => this.Close();
             mnuHelpAbout.Click += (s, e) => showHelp();
+            mnuLanguageEnglish.Click += (s, e) => changeLanguage(I18n.English);
+            mnuLanguageChinese.Click += (s, e) => changeLanguage(I18n.ChineseSimplified);
             msMain.Visible = false;
             #endregion
 
             initializeContextMenus();
+            applyLanguage();
         }
 
         private void initializeContextMenus()
         {
             _cmsLeft = new ContextMenuStrip();
-            var mnuLeftOpen = new ToolStripMenuItem("&Explorer");
+            _mnuLeftOpen = new ToolStripMenuItem(I18n.Get("ContextExplorer"));
             //mnuLeftOpen.ShortcutKeys = Keys.Control | Keys.E;
-            var mnuLeftCopy = new ToolStripMenuItem("&Copy");
-            mnuLeftCopy.ShortcutKeys = Keys.Control | Keys.C;
-            mnuLeftOpen.Click += (s, e) => openCurrentSelection(tvwSrc, lvwSrc);
-            mnuLeftCopy.Click += (s, e) => copyCurrentSelection(tvwSrc, lvwSrc);
+            _mnuLeftCopy = new ToolStripMenuItem(I18n.Get("ContextCopy"));
+            _mnuLeftCopy.ShortcutKeys = Keys.Control | Keys.C;
+            _mnuLeftOpen.Click += (s, e) => openCurrentSelection(tvwSrc, lvwSrc);
+            _mnuLeftCopy.Click += (s, e) => copyCurrentSelection(tvwSrc, lvwSrc);
             _cmsLeft.Items.AddRange(new ToolStripItem[] 
             { 
-                mnuLeftOpen, 
+                _mnuLeftOpen,
                 new ToolStripSeparator(),
-                mnuLeftCopy 
+                _mnuLeftCopy
             });
             _cmsLeft.Opening += (s, e) =>
             {
                 var canOperate = hasSelectionOrNode(tvwSrc, lvwSrc);
-                mnuLeftOpen.Enabled = canOperate;
-                mnuLeftCopy.Enabled = canOperate;
+                _mnuLeftOpen.Enabled = canOperate;
+                _mnuLeftCopy.Enabled = canOperate;
             };
 
             _cmsRightTree = new ContextMenuStrip();
-            var mnuRightTreeOpen = new ToolStripMenuItem("&Explorer");
+            _mnuRightTreeOpen = new ToolStripMenuItem(I18n.Get("ContextExplorer"));
             //mnuRightTreeOpen.ShortcutKeys = Keys.Control | Keys.E;
-            var mnuRightTreeCopy = new ToolStripMenuItem("&Copy");
-            mnuRightTreeCopy.ShortcutKeys = Keys.Control | Keys.C;
-            var mnuRightTreePaste = new ToolStripMenuItem("&Paste");
-            mnuRightTreePaste.ShortcutKeys = Keys.Control | Keys.V;
-            mnuRightTreeOpen.Click += (s, e) => openCurrentSelection(tvwDst, lvwDst);
-            mnuRightTreeCopy.Click += (s, e) => copyCurrentSelection(tvwDst, lvwDst);
-            mnuRightTreePaste.Click += (s, e) => pasteFromClipboard();
+            _mnuRightTreeCopy = new ToolStripMenuItem(I18n.Get("ContextCopy"));
+            _mnuRightTreeCopy.ShortcutKeys = Keys.Control | Keys.C;
+            _mnuRightTreePaste = new ToolStripMenuItem(I18n.Get("ContextPaste"));
+            _mnuRightTreePaste.ShortcutKeys = Keys.Control | Keys.V;
+            _mnuRightTreeOpen.Click += (s, e) => openCurrentSelection(tvwDst, lvwDst);
+            _mnuRightTreeCopy.Click += (s, e) => copyCurrentSelection(tvwDst, lvwDst);
+            _mnuRightTreePaste.Click += (s, e) => pasteFromClipboard();
             _cmsRightTree.Items.AddRange(new ToolStripItem[] 
             { 
-                mnuRightTreeOpen,
+                _mnuRightTreeOpen,
                 new ToolStripSeparator(),
-                mnuRightTreeCopy, 
-                mnuRightTreePaste 
+                _mnuRightTreeCopy,
+                _mnuRightTreePaste
             });
             _cmsRightTree.Opening += (s, e) =>
             {
                 var canOperate = hasSelectionOrNode(tvwDst, lvwDst);
-                mnuRightTreeOpen.Enabled = canOperate;
-                mnuRightTreeCopy.Enabled = canOperate;
-                mnuRightTreePaste.Enabled = canPasteToCurrentNode();
+                _mnuRightTreeOpen.Enabled = canOperate;
+                _mnuRightTreeCopy.Enabled = canOperate;
+                _mnuRightTreePaste.Enabled = canPasteToCurrentNode();
             };
 
             _cmsRightList = new ContextMenuStrip();
-            var mnuRightListOpen = new ToolStripMenuItem("&Explorer");
+            _mnuRightListOpen = new ToolStripMenuItem(I18n.Get("ContextExplorer"));
             //mnuRightListOpen.ShortcutKeys = Keys.Control | Keys.E;
-            var mnuRightListCopy = new ToolStripMenuItem("&Copy");
-            mnuRightListCopy.ShortcutKeys = Keys.Control | Keys.C;
-            var mnuRightListPaste = new ToolStripMenuItem("&Paste");
-            mnuRightListPaste.ShortcutKeys = Keys.Control | Keys.V;
-            var mnuRightListDelete = new ToolStripMenuItem("&Delete");
+            _mnuRightListCopy = new ToolStripMenuItem(I18n.Get("ContextCopy"));
+            _mnuRightListCopy.ShortcutKeys = Keys.Control | Keys.C;
+            _mnuRightListPaste = new ToolStripMenuItem(I18n.Get("ContextPaste"));
+            _mnuRightListPaste.ShortcutKeys = Keys.Control | Keys.V;
+            _mnuRightListDelete = new ToolStripMenuItem(I18n.Get("ContextDelete"));
             //mnuRightListDelete.ShortcutKeys = Keys.Delete;
-            var mnuRightListRename = new ToolStripMenuItem("&Rename");
-            mnuRightListRename.ShortcutKeys = Keys.F2;
-            mnuRightListOpen.Click += (s, e) => openCurrentSelection(tvwDst, lvwDst);
-            mnuRightListCopy.Click += (s, e) => copyCurrentSelection(tvwDst, lvwDst);
-            mnuRightListPaste.Click += (s, e) => pasteFromClipboard();
-            mnuRightListDelete.Click += (s, e) => deleteSelectItems();
-            mnuRightListRename.Click += (s, e) =>
+            _mnuRightListRename = new ToolStripMenuItem(I18n.Get("ContextRename"));
+            _mnuRightListRename.ShortcutKeys = Keys.F2;
+            _mnuRightListOpen.Click += (s, e) => openCurrentSelection(tvwDst, lvwDst);
+            _mnuRightListCopy.Click += (s, e) => copyCurrentSelection(tvwDst, lvwDst);
+            _mnuRightListPaste.Click += (s, e) => pasteFromClipboard();
+            _mnuRightListDelete.Click += (s, e) => deleteSelectItems();
+            _mnuRightListRename.Click += (s, e) =>
             {
                 if (lvwDst.SelectedItems.Count > 0)
                     lvwDst.SelectedItems[0].BeginEdit();
@@ -245,24 +258,24 @@ namespace SymbX
             };
             _cmsRightList.Items.AddRange(new ToolStripItem[]
             {
-                mnuRightListOpen,
+                _mnuRightListOpen,
                 new ToolStripSeparator(),
-                mnuRightListCopy,
-                mnuRightListPaste,
-                mnuRightListDelete,
+                _mnuRightListCopy,
+                _mnuRightListPaste,
+                _mnuRightListDelete,
                 new ToolStripSeparator(),
-                mnuRightListRename
+                _mnuRightListRename
             });
             _cmsRightList.Opening += (s, e) =>
             {
                 var hasAnySelection = hasSelectionOrNode(tvwDst, lvwDst);
                 var hasListSelection = lvwDst.SelectedItems.Count > 0;
                 var allSymbolicLink = hasListSelection && areAllSelectedItemsSymbolicLink();
-                mnuRightListOpen.Enabled = hasAnySelection;
-                mnuRightListCopy.Enabled = hasAnySelection;
-                mnuRightListPaste.Enabled = canPasteToCurrentNode();
-                mnuRightListDelete.Enabled = allSymbolicLink;
-                mnuRightListRename.Enabled = hasListSelection && allSymbolicLink;
+                _mnuRightListOpen.Enabled = hasAnySelection;
+                _mnuRightListCopy.Enabled = hasAnySelection;
+                _mnuRightListPaste.Enabled = canPasteToCurrentNode();
+                _mnuRightListDelete.Enabled = allSymbolicLink;
+                _mnuRightListRename.Enabled = hasListSelection && allSymbolicLink;
             };
 
             tvwSrc.ContextMenuStrip = _cmsLeft;
@@ -303,7 +316,7 @@ namespace SymbX
             if (ExplorerHelper.IsInvalidFileName(e.Label))
             {
                 // 文件名包含非法字符
-                MessageBox.Show("Invalid filename with special chars", this.Text,
+                MessageBox.Show(I18n.Get("InvalidFileName"), this.Text,
                                 MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
             }
             else
@@ -328,11 +341,11 @@ namespace SymbX
                     e.CancelEdit = false; // 确认修改
 
                     //new frmToast(this, "Rename symbolic link file success", 3000);
-                    _notifier.ShowSucess("Rename success");
+                    _notifier.ShowSucess(I18n.Get("RenameSuccess"));
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Exception: {ex.Message}", this.Text,
+                    MessageBox.Show(I18n.Format("ExceptionFormat", ex.Message), this.Text,
                                     MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                 }
             }
@@ -483,7 +496,7 @@ namespace SymbX
                 //lblDstSelCount.Text = "";
                 loadTreeNodes(tvw.SelectedNode, true);
                 //new frmToast(this, "Create symbolic link file success", 3000);
-                _notifier.ShowSucess("Create symbolic link success");
+                _notifier.ShowSucess(I18n.Get("CreateLinkSuccess"));
             }
         }
 
@@ -507,7 +520,7 @@ namespace SymbX
         {
             var lvw = (ListView)sender;
             var lbl = lvw.Name.Contains("Src") ? lblSrcSelCount : lblDstSelCount;
-            lbl.Text = $"Selected {lvw.SelectedItems.Count} items";
+            lbl.Text = I18n.Format("StatusSelectedItems", lvw.SelectedItems.Count);
         }
 
         private void lvwDoubleClickEventHandler(object sender, EventArgs e)
@@ -570,7 +583,7 @@ namespace SymbX
         private void tvwBeforeExpandEventHandler(object sender, TreeViewCancelEventArgs e)
         {
             if (e.Node.Nodes.Count == 1 && 
-                e.Node.Nodes[0].Text == "Loading...")
+                e.Node.Nodes[0].Text == I18n.Get("NodeLoading"))
             {
                 e.Node.Nodes.Clear();
                 ExplorerHelper.AddSubFolders(e.Node);
@@ -580,17 +593,114 @@ namespace SymbX
 
         private void lvwItemCountUpdate(ListView lvw)
         {
-            var lbl = lvw.Name.Contains("Src") ? lblSrcCount : lblDstCount;
-            if (lvw.Items.Count == 0)
-                lbl.Text = "Total 0 items";
-            else if (lvw.Items[0].Text == "..")
-                lbl.Text = $"Total {lvw.Items.Count - 1} items";
-            else
-                lbl.Text = $"Total {lvw.Items.Count} items";
-
+            updateItemCountText(lvw);
             var lblSel = lvw.Name.Contains("Src") ? lblSrcSelCount : lblDstSelCount;
             lblSel.Text = "";
             //lblDstPath.Text = "";
+        }
+
+        private void updateItemCountText(ListView lvw)
+        {
+            var lbl = lvw.Name.Contains("Src") ? lblSrcCount : lblDstCount;
+            int count = 0;
+            if (lvw.Items.Count > 0)
+                count = lvw.Items[0].Text == ".." ? lvw.Items.Count - 1 : lvw.Items.Count;
+            lbl.Text = I18n.Format("StatusTotalItems", count);
+        }
+
+        private void updateSelectedCountText(ListView lvw)
+        {
+            var lblSel = lvw.Name.Contains("Src") ? lblSrcSelCount : lblDstSelCount;
+            lblSel.Text = lvw.SelectedItems.Count > 0
+                ? I18n.Format("StatusSelectedItems", lvw.SelectedItems.Count)
+                : "";
+        }
+
+        private void changeLanguage(string language)
+        {
+            I18n.SetLanguage(language);
+            Properties.Settings.Default.Language = I18n.CurrentLanguage;
+            Properties.Settings.Default.Save();
+            applyLanguage();
+        }
+
+        private void applyLanguage()
+        {
+            mnuFile.Text = I18n.Get("MenuFile");
+            mnuShowLog.Text = I18n.Get("MenuShowLog");
+            mnuShowTarget.Text = I18n.Get("MenuShowTarget");
+            mnuFileExit.Text = I18n.Get("MenuExit");
+            mnuLanguage.Text = I18n.Get("MenuLanguage");
+            mnuLanguageEnglish.Text = I18n.Get("MenuLanguageEnglish");
+            mnuLanguageChinese.Text = I18n.Get("MenuLanguageChinese");
+            mnuHelp.Text = I18n.Get("MenuHelp");
+            mnuHelpAbout.Text = I18n.Get("MenuHelpAbout");
+
+            var isChinese = I18n.CurrentLanguage == I18n.ChineseSimplified;
+            mnuLanguageEnglish.Checked = !isChinese;
+            mnuLanguageChinese.Checked = isChinese;
+
+            btnSrc.Text = I18n.Get("ToolTreeview");
+            btnDst.Text = I18n.Get("ToolTreeview");
+            lblSrcPath.Text = I18n.Get("ToolTarget");
+            lblDstPath.Text = I18n.Get("ToolLocation");
+
+            _mnuLeftOpen.Text = I18n.Get("ContextExplorer");
+            _mnuLeftCopy.Text = I18n.Get("ContextCopy");
+            _mnuRightTreeOpen.Text = I18n.Get("ContextExplorer");
+            _mnuRightTreeCopy.Text = I18n.Get("ContextCopy");
+            _mnuRightTreePaste.Text = I18n.Get("ContextPaste");
+            _mnuRightListOpen.Text = I18n.Get("ContextExplorer");
+            _mnuRightListCopy.Text = I18n.Get("ContextCopy");
+            _mnuRightListPaste.Text = I18n.Get("ContextPaste");
+            _mnuRightListDelete.Text = I18n.Get("ContextDelete");
+            _mnuRightListRename.Text = I18n.Get("ContextRename");
+
+            colSrcName.Text = I18n.Get("ColumnName");
+            colSrcSize.Text = I18n.Get("ColumnSize");
+            colDstName.Text = I18n.Get("ColumnName");
+            colDstSize.Text = I18n.Get("ColumnSize");
+            colSrcMemo.Text = I18n.Get(string.IsNullOrEmpty(lvwSrc.Tag as string) ? "ColumnAvailable" : "ColumnModified");
+            colDtsMemo.Text = I18n.Get(string.IsNullOrEmpty(lvwDst.Tag as string) ? "ColumnAvailable" : "ColumnModified");
+
+            applyTreeText(tvwSrc);
+            applyTreeText(tvwDst);
+
+            updateItemCountText(lvwSrc);
+            updateItemCountText(lvwDst);
+            updateSelectedCountText(lvwSrc);
+            updateSelectedCountText(lvwDst);
+
+            updatePathTextWidths();
+            ExplorerHelper.ResizeListViewColumns(lvwSrc);
+            ExplorerHelper.ResizeListViewColumns(lvwDst);
+        }
+
+        private void applyTreeText(TreeView tvw)
+        {
+            if (tvw.Nodes.Count == 0)
+                return;
+
+            var root = tvw.Nodes[0];
+            root.Text = I18n.Get("NodeThisPC");
+            foreach (TreeNode node in root.Nodes)
+            {
+                if (!node.Name.StartsWith("Drive"))
+                    continue;
+                var path = node.Tag as string;
+                if (string.IsNullOrEmpty(path))
+                    continue;
+                try
+                {
+                    var driveInfo = new DriveInfo(path);
+                    if (string.IsNullOrWhiteSpace(driveInfo.VolumeLabel))
+                        node.Text = $"{I18n.Get("NodeLocalDrive")}({path.Substring(0, 2)})";
+                }
+                catch (Exception)
+                {
+                    // 驱动器可能已被移除
+                }
+            }
         }
 
         private void updatePathTextWidths()
@@ -674,8 +784,8 @@ namespace SymbX
             if (allSymbolicLink)
             {
                 var msg = lvwDst.SelectedItems.Count > 1
-                   ? $"Are you sure you want to delete the {lvwDst.SelectedItems.Count} selected items, including '{lvwDst.SelectedItems[0].Text}' and others?"
-                   : $"Are you sure you want to delete the selected item '{lvwDst.SelectedItems[0].Text}'?";
+                   ? I18n.Format("DeleteConfirmMulti", lvwDst.SelectedItems.Count, lvwDst.SelectedItems[0].Text)
+                   : I18n.Format("DeleteConfirmSingle", lvwDst.SelectedItems[0].Text);
 
                 if (MessageBox.Show(msg, this.Text,
                         MessageBoxButtons.OKCancel,
@@ -742,7 +852,7 @@ namespace SymbX
             {
                 Clipboard.Clear();
                 loadTreeNodes(tvwDst.SelectedNode, true);
-                _notifier.ShowSucess("Create symbolic link success");
+                _notifier.ShowSucess(I18n.Get("CreateLinkSuccess"));
             }
         }
 
@@ -866,21 +976,7 @@ namespace SymbX
         }
 
         private void showHelp() =>
-            MessageBox.Show(@"Just drag the target file or folder and drop it to where you like to create a symbolic link.
-
-Shortcut keys:
-=============
-F1     to show this help,
-F2     to rename, 
-F3     to open in Explorer,
-F5     to refresh,
-Del    to delete, 
-Enter  to execute，
-Ctrl+C to copy, 
-Ctrl+V to paste as symbolic link, 
-Ctrl+A to select all,
-Ctrl+R to select inverse.
-",
+            MessageBox.Show(I18n.Get("HelpText"),
                                 $"{Application.ProductName} v{Application.ProductVersion}",
                                 MessageBoxButtons.OK, MessageBoxIcon.Information);
 
@@ -898,13 +994,13 @@ Ctrl+R to select inverse.
             ExplorerHelper.AddDrives(tvwSrc);
             ExplorerHelper.ReloadFolderFiles(tvwSrc.Nodes[0], lvwSrc);
             updatePathTextWidths();
-            lblSrcCount.Text = $"Total {lvwSrc.Items.Count} items";
+            updateItemCountText(lvwSrc);
             lblSrcSelCount.Text = "";
 
             ExplorerHelper.AddDrives(tvwDst);
             ExplorerHelper.ReloadFolderFiles(tvwDst.Nodes[0], lvwDst);
             updatePathTextWidths();
-            lblDstCount.Text = $"Total {lvwDst.Items.Count} items";
+            updateItemCountText(lvwDst);
             lblDstSelCount.Text = "";
         }
 

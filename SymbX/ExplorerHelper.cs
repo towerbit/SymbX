@@ -21,8 +21,6 @@ namespace SymbX
         private const int IDX_FOLDER = 1;
         private const int IDX_COMPUTER = 2;
 
-        private static string _cumputerName = "This PC"; // "此电脑";
-
         private const int LVW_ICON_BORDER = 4;
         private const int TREE_ITEM_HEIGHT = 24;
         private const int TREE_INDENT = 20;
@@ -133,7 +131,7 @@ namespace SymbX
             if (!File.Exists(path) && !Directory.Exists(path))
             {
                 // 指定的路径不存在。
-                throw new FileNotFoundException("The specified path does not exist.", path);
+                throw new FileNotFoundException(I18n.Get("PathNotFound"), path);
             }
 
             // 创建 FileInfo 对象
@@ -267,7 +265,7 @@ namespace SymbX
                 var path = node.Tag.ToString();
                 if (!string.IsNullOrEmpty(path))
                 {
-                    lvw.Columns[2].Text = "Modified";
+                    lvw.Columns[2].Text = I18n.Get("ColumnModified");
                     lvw.Tag = path; // 保存当前目录
 
                     var parentDir = new ListViewItem("..", IDX_FOLDER);
@@ -332,7 +330,7 @@ namespace SymbX
                 {
                     // 遍历每个驱动器添加盘符
                     // 将驱动器添加到ListView中
-                    lvw.Columns[2].Text = "Available";
+                    lvw.Columns[2].Text = I18n.Get("ColumnAvailable");
                     foreach (TreeNode subNode in node.Nodes)
                     {
                         ListViewItem item = new ListViewItem(subNode.Text);
@@ -360,7 +358,7 @@ namespace SymbX
             catch (Exception ex)
             {
                 // 处理任何可能发生的异常，例如路径不存在或没有访问权限等
-                MessageBox.Show("An error occurred: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(I18n.Format("ErrorOccurred", ex.Message), I18n.Get("ErrorTitle"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             ResizeListViewColumns(lvw);
             lvw.EndUpdate();
@@ -441,7 +439,7 @@ namespace SymbX
                 // 清除TreeView中的现有节点
                 tvw.Nodes.Clear();
                 // 创建我的电脑作为根节点
-                TreeNode rootNode = new TreeNode(_cumputerName, IDX_COMPUTER, IDX_COMPUTER);
+                TreeNode rootNode = new TreeNode(I18n.Get("NodeThisPC"), IDX_COMPUTER, IDX_COMPUTER);
                 rootNode.Tag = "";
                 tvw.Nodes.Add(rootNode);
 
@@ -477,7 +475,7 @@ namespace SymbX
                         var driveLabel = drive.VolumeLabel;
                         
                         if (string.IsNullOrWhiteSpace(driveLabel))
-                            driveLabel = "Local Drive"; // 如果没有标签，则使用默认名称:本地磁盘
+                            driveLabel = I18n.Get("NodeLocalDrive"); // 如果没有标签，则使用默认名称:本地磁盘
                         var driveNode = new TreeNode($"{driveLabel}({drive.Name.Substring(0, 2)})", IDX_DRIVE, IDX_DRIVE);
 
                         driveNode.Name = $"Drive{Guid.NewGuid().ToString("N")}";//$"Drive{driveNode}";
@@ -491,7 +489,7 @@ namespace SymbX
             catch (Exception ex)
             {
                 // 处理任何可能发生的异常，例如路径不存在或没有访问权限等
-                MessageBox.Show("An error occurred: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(I18n.Format("ErrorOccurred", ex.Message), I18n.Get("ErrorTitle"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -592,7 +590,7 @@ namespace SymbX
                         if (hasSubdirectories(dir))
                         {
                             // 添加一个虚拟子节点以显示展开符号
-                            subNode.Nodes.Add(new TreeNode() { Text = "Loading..." });
+                            subNode.Nodes.Add(new TreeNode() { Text = I18n.Get("NodeLoading") });
                         }
 
                         node.Nodes.Add(subNode);
@@ -955,12 +953,12 @@ namespace SymbX
 
                 int result = SHFileOperation(ref fileOp);
                 if (result != 0)
-                    MessageBox.Show($"删除操作失败，错误代码: {result}");
+                    MessageBox.Show(I18n.Format("DeleteFailed", result));
                 return result == 0;
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"发生异常: {ex.Message}");
+                MessageBox.Show(I18n.Format("DeleteException", ex.Message));
             }
             return false;
         }

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MenuFile" xml:space="preserve">
+    <value>文件(&amp;F)</value>
+  </data>
+  <data name="MenuShowLog" xml:space="preserve">
+    <value>显示日志(&amp;L)</value>
+  </data>
+  <data name="MenuShowTarget" xml:space="preserve">
+    <value>显示目标(&amp;T)</value>
+  </data>
+  <data name="MenuExit" xml:space="preserve">
+    <value>退出(&amp;X)</value>
+  </data>
+  <data name="MenuLanguage" xml:space="preserve">
+    <value>语言(&amp;L)</value>
+  </data>
+  <data name="MenuLanguageEnglish" xml:space="preserve">
+    <value>English(en-US)</value>
+  </data>
+  <data name="MenuLanguageChinese" xml:space="preserve">
+    <value>简体中文(zh-CN)</value>
+  </data>
+  <data name="MenuHelp" xml:space="preserve">
+    <value>帮助(&amp;H)</value>
+  </data>
+  <data name="MenuHelpAbout" xml:space="preserve">
+    <value>关于(&amp;A)</value>
+  </data>
+  <data name="ContextExplorer" xml:space="preserve">
+    <value>资源管理器(&amp;E)</value>
+  </data>
+  <data name="ContextCopy" xml:space="preserve">
+    <value>复制(&amp;C)</value>
+  </data>
+  <data name="ContextPaste" xml:space="preserve">
+    <value>粘贴(&amp;P)</value>
+  </data>
+  <data name="ContextDelete" xml:space="preserve">
+    <value>删除(&amp;D)</value>
+  </data>
+  <data name="ContextRename" xml:space="preserve">
+    <value>重命名(&amp;M)</value>
+  </data>
+  <data name="ColumnName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="ColumnSize" xml:space="preserve">
+    <value>大小</value>
+  </data>
+  <data name="ColumnModified" xml:space="preserve">
+    <value>修改日期</value>
+  </data>
+  <data name="ColumnAvailable" xml:space="preserve">
+    <value>可用空间</value>
+  </data>
+  <data name="ToolTarget" xml:space="preserve">
+    <value>目标</value>
+  </data>
+  <data name="ToolLocation" xml:space="preserve">
+    <value>位置</value>
+  </data>
+  <data name="ToolTreeview" xml:space="preserve">
+    <value>树形视图</value>
+  </data>
+  <data name="StatusTotalItems" xml:space="preserve">
+    <value>共 {0} 项</value>
+  </data>
+  <data name="StatusSelectedItems" xml:space="preserve">
+    <value>已选择 {0} 项</value>
+  </data>
+  <data name="NodeThisPC" xml:space="preserve">
+    <value>此电脑</value>
+  </data>
+  <data name="NodeLocalDrive" xml:space="preserve">
+    <value>本地磁盘</value>
+  </data>
+  <data name="NodeLoading" xml:space="preserve">
+    <value>加载中...</value>
+  </data>
+  <data name="RenameSuccess" xml:space="preserve">
+    <value>重命名成功</value>
+  </data>
+  <data name="CreateLinkSuccess" xml:space="preserve">
+    <value>创建符号链接成功</value>
+  </data>
+  <data name="InvalidFileName" xml:space="preserve">
+    <value>文件名包含非法字符</value>
+  </data>
+  <data name="ExceptionFormat" xml:space="preserve">
+    <value>异常：{0}</value>
+  </data>
+  <data name="ErrorTitle" xml:space="preserve">
+    <value>错误</value>
+  </data>
+  <data name="ErrorOccurred" xml:space="preserve">
+    <value>发生错误：{0}</value>
+  </data>
+  <data name="DeleteConfirmSingle" xml:space="preserve">
+    <value>确定要删除所选项目“{0}”吗？</value>
+  </data>
+  <data name="DeleteConfirmMulti" xml:space="preserve">
+    <value>确定要删除所选的 {0} 个项目（包括“{1}”等）吗？</value>
+  </data>
+  <data name="PathNotFound" xml:space="preserve">
+    <value>指定的路径不存在。</value>
+  </data>
+  <data name="DeleteFailed" xml:space="preserve">
+    <value>删除操作失败，错误代码: {0}</value>
+  </data>
+  <data name="DeleteException" xml:space="preserve">
+    <value>发生异常: {0}</value>
+  </data>
+  <data name="PromptTitle" xml:space="preserve">
+    <value>提示</value>
+  </data>
+  <data name="AlreadyRunning" xml:space="preserve">
+    <value>应用程序已经在运行。</value>
+  </data>
+  <data name="HelpText" xml:space="preserve">
+    <value>只需将目标文件或文件夹拖放到要创建符号链接的位置即可。
+
+快捷键：
+=============
+F1     显示此帮助，
+F2     重命名，
+F3     在资源管理器中打开，
+F5     刷新，
+Del    删除，
+Enter  执行，
+Ctrl+C 复制，
+Ctrl+V 粘贴为符号链接，
+Ctrl+A 全选，
+Ctrl+R 反选。
+</value>
+  </data>
+</root>

@@ -63,6 +63,9 @@
             this.mnuShowTarget = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuFileBar1 = new System.Windows.Forms.ToolStripSeparator();
             this.mnuFileExit = new System.Windows.Forms.ToolStripMenuItem();
+            this.mnuLanguage = new System.Windows.Forms.ToolStripMenuItem();
+            this.mnuLanguageEnglish = new System.Windows.Forms.ToolStripMenuItem();
+            this.mnuLanguageChinese = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuHelp = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuHelpAbout = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuShowLog = new System.Windows.Forms.ToolStripMenuItem();
@@ -393,6 +396,7 @@
             // 
             this.msMain.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.mnuFile,
+            this.mnuLanguage,
             this.mnuHelp});
             this.msMain.Location = new System.Drawing.Point(0, 0);
             this.msMain.Name = "msMain";
@@ -427,7 +431,30 @@
             this.mnuFileExit.Name = "mnuFileExit";
             this.mnuFileExit.Size = new System.Drawing.Size(180, 22);
             this.mnuFileExit.Text = "&Exit";
-            // 
+            //
+            // mnuLanguage
+            //
+            this.mnuLanguage.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.mnuLanguageEnglish,
+            this.mnuLanguageChinese});
+            this.mnuLanguage.Name = "mnuLanguage";
+            this.mnuLanguage.Size = new System.Drawing.Size(70, 21);
+            this.mnuLanguage.Text = "&Language";
+            //
+            // mnuLanguageEnglish
+            //
+            this.mnuLanguageEnglish.Checked = true;
+            this.mnuLanguageEnglish.CheckState = System.Windows.Forms.CheckState.Checked;
+            this.mnuLanguageEnglish.Name = "mnuLanguageEnglish";
+            this.mnuLanguageEnglish.Size = new System.Drawing.Size(180, 22);
+            this.mnuLanguageEnglish.Text = "English(en-US)";
+            //
+            // mnuLanguageChinese
+            //
+            this.mnuLanguageChinese.Name = "mnuLanguageChinese";
+            this.mnuLanguageChinese.Size = new System.Drawing.Size(180, 22);
+            this.mnuLanguageChinese.Text = "简体中文(zh-CN)";
+            //
             // mnuHelp
             // 
             this.mnuHelp.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
@@ -452,9 +479,8 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            //this.ClientSize = new System.Drawing.Size(1264, 761);
-            this.ClientSize = new System.Drawing.Size(800 - 36, 600 - 39);
-            this.MinimumSize = new System.Drawing.Size(800 - 36, 600 - 39);
+            this.ClientSize = new System.Drawing.Size(764, 561);
+            this.MinimumSize = new System.Drawing.Size(764, 561);
             this.Controls.Add(this.spcMain);
             this.Controls.Add(this.msMain);
             this.MainMenuStrip = this.msMain;
@@ -540,6 +566,9 @@
         private System.Windows.Forms.ToolStripMenuItem mnuShowTarget;
         private System.Windows.Forms.ToolStripSeparator mnuFileBar1;
         private System.Windows.Forms.ToolStripMenuItem mnuShowLog;
+        private System.Windows.Forms.ToolStripMenuItem mnuLanguage;
+        private System.Windows.Forms.ToolStripMenuItem mnuLanguageEnglish;
+        private System.Windows.Forms.ToolStripMenuItem mnuLanguageChinese;
     }
 }
 
